@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>소은이의 미니홈피 🎂</title>
+    <style>
+        /* 기본 세팅 */
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #e2e8f0;
+            font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* 배경 폭죽 캔버스 */
+        #fireworksCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* 미니홈피 전체 감싸는 틀 */
+        .minihompy-container {
+            position: relative;
+            z-index: 1;
+            width: 92%;
+            max-width: 440px;
+            background-color: #e5f4fb; /* 미니홈피 바깥 하늘색 틀 */
+            border: 6px solid #a0d1e7; 
+            border-radius: 16px;
+            margin: 25px 0;
+            padding: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        /* 점선 내부 하얀 상자 */
+        .minihompy-inner {
+            border: 2px dashed #a0d1e7;
+            border-radius: 10px;
+            padding: 20px 15px;
+            background-color: #fff;
+        }
+
+        /* 상단 바 (싸이월드 감성) */
+        .hompy-header {
+            border-bottom: 2px solid #eee;
+            padding-bottom: 8px;
+            margin-bottom: 20px;
+            text-align: left;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+        .hompy-title {
+            font-size: 14px;
+            color: #0080ff;
+            font-weight: bold;
+            margin: 0;
+        }
+        .hompy-today {
+            font-size: 11px;
+            color: #666;
+        }
+        .hompy-today span { color: #ff0000; font-weight: bold; }
+
+        /* 대제목 */
+        h1 { 
+            color: #ff6600; /* 싸이월드 시그니처 주황색 */
+            font-size: 24px; 
+            margin: 15px 0 5px 0;
+            font-weight: bold;
+        }
+        
+        h2 { 
+            color: #666; 
+            font-size: 18px; 
+            margin-top: 10px;
+            margin-bottom: 0;
+        }
+        
+        /* 케이크 구역 (제목과 안 겹치게 여백을 넉넉히 줌) */
+        .cake-section {
+            margin-top: 65px;
+            margin-bottom: 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* 케이크 뼈대 */
+        .cake-container {
+            position: relative;
+            cursor: pointer;
+            width: 220px;
+            height: 150px;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        /* 케이크 아래층 */
+        .cake-bottom {
+            width: 220px; 
+            height: 80px;
+            background-color: #ffb6c1;
+            border-radius: 10px;
+            position: absolute;
+            bottom: 0;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border-bottom: 8px solid #ff99b3;
+        }
+        
+        /* 케이크 위층 */
+        .cake-top {
+            width: 160px; 
+            height: 70px;
+            background-color: #ffc0cb;
+            border-radius: 10px 10px 0 0;
+            position: absolute;
+            bottom: 80px;
+            left: 30px;
+        }
+        
+        /* 촛불 묶음 */
+        .candles {
+            position: absolute;
+            bottom: 150px;
+            left: 0;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+        
+        /* 촛불 개별 디자인 */
+        .candle {
+            width: 35px; 
+            height: 65px;
+            background: linear-gradient(to right, #fff, #f4f4f4);
+            border-radius: 5px;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            font-size: 26px;
+            color: #ff4d88;
+            border: 2px solid #ff99b3;
+            box-shadow: inset -2px -2px 5px rgba(0,0,0,0.05);
+        }
+        
+        /* 불꽃 디자인 */
+        .flame {
+            width: 18px; 
+            height: 28px;
+            background: #ffcc00;
+            border-radius: 50% 50% 20% 20%;
+            position: absolute;
+            top: -34px;
+            box-shadow: 0 0 15px #ff9900;
+            animation: flicker 0.5s infinite alternate;
+            transition: opacity 0.3s ease;
+        }
+        
+        @keyframes flicker {
+            0% { transform: scale(1) translateY(0); opacity: 0.9; }
+            100% { transform: scale(1.1) translateY(-2px); opacity: 1; }
+        }
+        
+        .flame.off {
+            opacity: 0;
+            animation: none;
+            box-shadow: none;
+        }
+        
+        /* 안내 문구 */
+        .hint {
+            color: #888;
+            font-size: 13px;
+            margin-top: 15px;
+            transition: all 0.3s ease;
+        }
+
+        /* 싸이월드 감성 편지지 */
+        .letter-paper {
+            margin-top: 40px;
+            width: 100%;
+            background-color: #fff;
+            padding: 30px 20px;
+            border: 1px solid #e3e3e3;
+            border-radius: 6px;
+            box-shadow: inset 0 0 8px rgba(0,0,0,0.02);
+            /* 가로 줄무늬 */
+            background-image: repeating-linear-gradient(transparent, transparent 31px, #f5d3e0 31px, #f5d3e0 32px);
+            line-height: 32px;
+            text-align: left;
+            color: #444;
+            font-size: 14px;
+            box-sizing: border-box;
+            word-break: break-all;
+        }
+        
+        .bgm-box {
+            margin-top: 20px;
+            background-color: #f6f6f6;
+            border: 1px solid #e5e5e5;
+            padding: 8px;
+            font-size: 12px;
+            color: #555;
+            border-radius: 4px;
+            text-align: left;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 배경 폭죽 효과 -->
+    <canvas id="fireworksCanvas"></canvas>
+
+    <!-- 미니홈피 전체 레이아웃 -->
+    <div class="minihompy-container">
+        <div class="minihompy-inner">
+            
+            <!-- 상단 헤더 -->
+            <div class="hompy-header">
+                <div class="hompy-title">소은이의 미니홈피 ♬</div>
+                <div class="hompy-today">TODAY <span>9999</span> | TOTAL 125600</div>
+            </div>
+
+            <h1>생일축하해 소은아💖🍀</h1>
+            
+            <!-- BGM 표시칸 (미니홈피 디테일) -->
+            <div class="bgm-box">
+                <b>BGM :</b> 프리스타일 - Y (Please Tell Me Why) 
+            </div>
+
+            <!-- 케이크 구역 (제안대로 위치 대폭 내림) -->
+            <div class="cake-section">
+                <div class="cake-container" onclick="toggleCandles()">
+                    <div class="candles">
+                        <div class="candle">
+                            <div class="flame" id="flame2"></div>
+                            2
+                        </div>
+                        <div class="candle">
+                            <div class="flame" id="flame3"></div>
+                            3
+                        </div>
+                    </div>
+                    <div class="cake-top"></div>
+                    <div class="cake-bottom"></div>
+                </div>
+
+                <h2>23살 생일을 축하해</h2>
+                <p class="hint" id="hint-text">케이크를 클릭해서 촛불을 꺼봐! 🌬️</p>
+            </div>
+
+            <!-- 편지지 구역 -->
+            <div class="letter-paper">
+                사랑하는 소은이에게<br><br>
+                벌써 26년의 반이 지나갔어<br>
+                잘 지내고 있니?<br>
+                요근래 셋로그를 통해 네 근황을 확인해서 기뻐<br>
+                특히 맛있는거 잘 챙겨먹어서 기분이 좋아<br>
+                그러니 오늘도 맛있는걸 많이많이 먹길<br>
+                하루종일 행복한 하루를 보내줘<br>
+                생일 축하해, 생일 축하해, 생일 축하해🍀💖💖<br><br>
+                - 너를 늘 생각하고 사랑하는 지수가
+            </div>
+            
+        </div>
+    </div>
+
+    <script>
+        // 촛불 무한 반복 토글 기능
+        let isCandleOff = false;
+
+        function toggleCandles() {
+            const flame2 = document.getElementById('flame2');
+            const flame3 = document.getElementById('flame3');
+            const hintText = document.getElementById('hint-text');
+
+            isCandleOff = !isCandleOff;
+
+            if (isCandleOff) {
+                flame2.classList.add('off');
+                flame3.classList.add('off');
+                hintText.innerHTML = "🎉 와아아! 생일 축하해! (다시 터치하면 켜져) 🎉";
+                hintText.style.color = "#ff6600";
+                hintText.style.fontWeight = "bold";
+            } else {
+                flame2.classList.remove('off');
+                flame3.classList.remove('off');
+                hintText.innerHTML = "케이크를 클릭해서 촛불을 꺼봐! 🌬️";
+                hintText.style.color = "#888";
+                hintText.style.fontWeight = "normal";
+            }
+        }
+
+        // 폭죽 애니메이션 스크립트
+        const canvas = document.getElementById('fireworksCanvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+        class Particle {
+            constructor(x, y, color) {
+                this.x = x;
+                this.y = y;
+                this.color = color;
+                const angle = Math.random() * Math.PI * 2;
+                const speed = Math.random() * 3 + 1;
+                this.velocity = {
+                    x: Math.cos(angle) * speed,
+                    y: Math.sin(angle) * speed
+                };
+                this.alpha = 1;
+                this.friction = 0.95;
+                this.gravity = 0.05;
+            }
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.alpha;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, 2, 0, Math.PI * 2, false);
+                ctx.fillStyle = this.color;
+                ctx.fill();
+                ctx.restore();
+            }
+            update() {
+                this.velocity.x *= this.friction;
+                this.velocity.y *= this.friction;
+                this.velocity.y += this.gravity;
+                this.x += this.velocity.x;
+                this.y += this.velocity.y;
+                this.alpha -= 0.01;
+            }
+        }
+
+        let particles = [];
+        const colors = ['#ff6600', '#ffb6c1', '#a0d1e7', '#ffcc00', '#ff4d88'];
+
+        function createFirework(x, y) {
+            const particleCount = 35;
+            for (let i = 0; i < particleCount; i++) {
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                particles.push(new Particle(x, y, color));
+            }
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            if (Math.random() < 0.03) {
+                const x = Math.random() * canvas.width;
+                const y = Math.random() * (canvas.height * 0.6);
+                createFirework(x, y);
+            }
+
+            particles.forEach((particle, index) => {
+                if (particle.alpha > 0) {
+                    particle.draw();
+                    particle.update();
+                } else {
+                    particles.splice(index, 1);
+                }
+            });
+        }
+        
+        animate();
+    </script>
+</body>
+</html>
